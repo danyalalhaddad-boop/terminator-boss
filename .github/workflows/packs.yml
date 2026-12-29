@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "9.2.0" }
       - run: gradle build
-      - run: python3 tools/make_packs.py
+      - run: python3 tools/make_low.py
       - run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
