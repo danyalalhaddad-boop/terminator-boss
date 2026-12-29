@@ -24,7 +24,17 @@ extra = {
 }
 report = []
 for mc in ["1.21.11", "26.4.1"]:
-    chosen, queue = {}, list(WANTED)
+    wanted = list(WANTED)
+    if not versions("podium", mc):
+        wanted.remove("podium")
+        if versions("podium-port", mc):
+            wanted.append("podium-port")
+            report.append(f"{mc} using podium-port")
+        else:
+            wanted.remove("sodium")
+            wanted.remove("sodium-extra")
+            report.append(f"{mc} no Podium of any kind: Sodium left out")
+    chosen, queue = {}, wanted
     while queue:
         p = queue.pop(0)
         vs = versions(p, mc)
