@@ -13,7 +13,22 @@ def latestFabricApi(String mcVersion) {
     if (matches.isEmpty()) {
         throw new GradleException("No fabric-api build found for Minecraft ${mcVersion}")
     }
-    return matches.last()
+    // Compare numerically (0.138 > 0.99), not as strings.
+    def numbers = { String v -> v.split('\\+')[0].tokenize('.').collect { it as int } }
+    def best = matches.max { String a, String b ->
+        def pa = numbers(a)
+        def pb = numbers(b)
+        for (int i = 0; i < Math.max(pa.size(), pb.size()); i++) {
+            int x = i < pa.size() ? pa[i] : 0
+            int y = i < pb.size() ? pb[i] : 0
+            if (x != y) {
+                return x <=> y
+            }
+        }
+        return 0
+    }
+    println "Resolved fabric-api for ${mcVersion}: ${best}"
+    return best
 }
 
 version = project.mod_version
