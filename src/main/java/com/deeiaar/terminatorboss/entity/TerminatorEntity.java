@@ -24,6 +24,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -81,6 +82,7 @@ public class TerminatorEntity extends Monster {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
+                .add(Attributes.FLYING_SPEED, FLY_SPEED)
                 .add(Attributes.ATTACK_DAMAGE, 20.0D)
                 .add(Attributes.ARMOR, 12.0D)
                 .add(Attributes.ARMOR_TOUGHNESS, 8.0D)
@@ -139,14 +141,14 @@ public class TerminatorEntity extends Monster {
 
         // Fly straight at the target.
         this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        this.getMoveControl().setWantedPosition(target.getX(), target.getY() + 1.0D, target.getZ(), FLY_SPEED);
+        this.getMoveControl().setWantedPosition(target.getX(), target.getY() + 1.0D, target.getZ(), 1.0D);
 
         // Melee with the vanilla swing animation and the wither effect.
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
         } else if (this.distanceToSqr(target) <= MELEE_REACH * MELEE_REACH) {
             this.swing(InteractionHand.MAIN_HAND);
-            if (this.doHurtTarget(target)) {
+            if (this.doHurtTarget(level, target)) {
                 target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1));
             }
             this.attackCooldown = ATTACK_COOLDOWN;
@@ -273,6 +275,11 @@ public class TerminatorEntity extends Monster {
 
     private int randomKneelDelay() {
         return KNEEL_MIN_DELAY + this.random.nextInt(KNEEL_RANDOM_DELAY);
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        // a flying boss takes no fall damage when he drops to kneel
     }
 
     @Override

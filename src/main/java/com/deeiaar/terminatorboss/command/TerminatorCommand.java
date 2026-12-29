@@ -22,7 +22,7 @@ public final class TerminatorCommand {
                                 Commands.CommandSelection environment) {
         dispatcher.register(
                 Commands.literal("terminator")
-                        .requires(source -> source.hasPermission(2))
+                        .requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
                         .then(Commands.literal("summon").executes(TerminatorCommand::summon)));
     }
 
@@ -32,7 +32,7 @@ public final class TerminatorCommand {
         Vec3 pos = source.getPosition();
 
         TerminatorEntity boss = new TerminatorEntity(TerminatorBoss.TERMINATOR, level);
-        boss.moveTo(pos.x + 10.0D, pos.y + 4.0D, pos.z);
+        boss.snapTo(pos.x + 10.0D, pos.y + 4.0D, pos.z, 0.0F, 0.0F);
         level.addFreshEntity(boss);
 
         source.sendSuccess(() -> Component.literal("The Terminator has been deployed."), true);

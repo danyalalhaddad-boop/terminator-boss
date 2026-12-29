@@ -1,34 +1,6 @@
-import groovy.xml.XmlSlurper
-
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
     id 'maven-publish'
-}
-
-// Picks the newest Fabric API build for the given Minecraft version from Fabric's Maven metadata.
-def latestFabricApi(String mcVersion) {
-    def xml = new URL('https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml').text
-    def versions = new XmlSlurper().parseText(xml).versioning.versions.version*.text()
-    def matches = versions.findAll { it.endsWith("+${mcVersion}") }
-    if (matches.isEmpty()) {
-        throw new GradleException("No fabric-api build found for Minecraft ${mcVersion}")
-    }
-    // Compare numerically (0.138 > 0.99), not as strings.
-    def numbers = { String v -> v.split('\\+')[0].tokenize('.').collect { it as int } }
-    def best = matches.max { String a, String b ->
-        def pa = numbers(a)
-        def pb = numbers(b)
-        for (int i = 0; i < Math.max(pa.size(), pb.size()); i++) {
-            int x = i < pa.size() ? pa[i] : 0
-            int y = i < pb.size() ? pb[i] : 0
-            if (x != y) {
-                return x <=> y
-            }
-        }
-        return 0
-    }
-    println "Resolved fabric-api for ${mcVersion}: ${best}"
-    return best
 }
 
 version = project.mod_version
@@ -44,8 +16,9 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${latestFabricApi(project.minecraft_version)}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 processResources {

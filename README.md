@@ -37,9 +37,3 @@ gradle build
 ```
 
 The jar appears in `build/libs/`. GitHub Actions does the same on every push (see `.github/workflows/build.yml`) and uploads the jar as an artifact.
-
-## If the build fails
-
-- **Version resolution errors:** update `minecraft_version`, `loader_version`, `loom_version`, and `fabric_api_version` in `gradle.properties` to the current values on https://fabricmc.net/develop.
-- **Cannot find `ResourceLocation`:** Mojang renamed it to `Identifier` in some versions. Replace `ResourceLocation` with `Identifier` in `TerminatorBoss.java`, `TerminatorRenderer.java`, and any other file that imports it.
-- **Other mapping errors:** the error line names a Minecraft method that changed. Check the official Mojang mappings for that version.
