@@ -30,7 +30,7 @@ Remove it with `/kill @e[type=terminatorboss:terminator]`.
 
 ## Build
 
-Locally, with JDK 21 and Gradle 8.14+:
+Locally, with JDK 21 and Gradle 9.2+:
 
 ```
 gradle build
