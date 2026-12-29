@@ -34,6 +34,18 @@ for mc in ["1.21.11", "26.4.1"]:
             continue
         chosen[v["project_id"]] = v
         queue += [d["project_id"] for d in v["dependencies"] if d["dependency_type"] == "required" and d["project_id"]]
+    # drop any mod whose required dependency has no build for this version
+    changed = True
+    while changed:
+        changed = False
+        for pid, v in list(chosen.items()):
+            bad = [d["project_id"] for d in v["dependencies"]
+                   if d["dependency_type"] == "required" and d["project_id"] and d["project_id"] not in chosen]
+            if bad:
+                names = [get(f"https://api.modrinth.com/v2/project/{x}")["title"] for x in bad]
+                report.append(f"{mc} dropped {v['files'][0]['filename']}: needs {names}")
+                del chosen[pid]
+                changed = True
     files = []
     for v in chosen.values():
         f = next((f for f in v["files"] if f["primary"]), v["files"][0])
