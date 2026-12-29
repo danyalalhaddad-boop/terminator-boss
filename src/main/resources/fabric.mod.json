@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "terminatorboss",
+  "version": "${version}",
+  "name": "Terminator Boss",
+  "description": "A flying, 1000 HP Terminator boss with a boss bar, kneel windows, and block-breaking when players hide.",
+  "authors": [
+    "Deeiaar"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.deeiaar.terminatorboss.TerminatorBoss"
+    ],
+    "client": [
+      "com.deeiaar.terminatorboss.client.TerminatorBossClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
